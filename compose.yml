@@ -1,0 +1,25 @@
+services:
+  todo-api:
+    build: ./todo-api
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./todo-api/.env
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  todo-app:
+    build:
+      context: ./todo-app
+      args:
+        # /api est proxifié par nginx vers todo-api:3000
+        VITE_API_BASE_URL: /api
+    ports:
+      - "80:80"
+    depends_on:
+      todo-api:
+        condition: service_healthy

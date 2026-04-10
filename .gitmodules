@@ -1,0 +1,6 @@
+[submodule "todo-app"]
+	path = todo-app
+	url = git@github.com:Anothays/SDV_CLOUD_TODO_APP.git
+[submodule "todo-api"]
+	path = todo-api
+	url = git@github.com:Anothays/SDV_CLOUD_TODO_API.git
