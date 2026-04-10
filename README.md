@@ -261,11 +261,12 @@ az appservice plan update \
 Azure Cosmos DB stocke les tâches TODO sous forme de documents JSON. Chaque tâche contient un `id`, un `title`, un état `completed` et une date `createdAt`. La connexion est établie via la chaîne de connexion stockée dans Key Vault, récupérée par l'App Service grâce à sa Managed Identity.
 
 ```bash
-# Créer le compte Cosmos DB
+# Créer le compte Cosmos DB (API SQL, région Spain Central)
 az cosmosdb create \
   --name todo-cosmos-sdv \
   --resource-group eu-sdv-es \
-  --kind GlobalDocumentDB
+  --kind GlobalDocumentDB \
+  --locations regionName=spaincentral
 
 # Créer la base de données
 az cosmosdb sql database create \
@@ -273,39 +274,68 @@ az cosmosdb sql database create \
   --resource-group eu-sdv-es \
   --name todo-db
 
-# Créer le conteneur
+# Créer le conteneur (partition key = /id)
 az cosmosdb sql container create \
   --account-name todo-cosmos-sdv \
   --resource-group eu-sdv-es \
   --database-name todo-db \
   --name todos \
   --partition-key-path "/id"
+
+# Récupérer la connection string
+az cosmosdb keys list \
+  --name todo-cosmos-sdv \
+  --resource-group eu-sdv-es \
+  --type connection-strings \
+  --query "connectionStrings[0].connectionString" \
+  --output tsv
 ```
 
 ---
 
 ## Key Vault
 
-Azure Key Vault stocke les secrets sensibles (chaîne de connexion Cosmos DB, etc.). L'App Service y accède via sa Managed Identity sans jamais manipuler de mot de passe en clair.
+Azure Key Vault (`eu-sdv-es-vault`) stocke les secrets sensibles. Il utilise le modèle **RBAC** (pas les access policies). L'App Service y accède via sa Managed Identity sans jamais manipuler de secret en clair.
 
 ```bash
-# Créer le Key Vault
-az keyvault create \
-  --name todo-kv-sdv \
-  --resource-group eu-sdv-es \
-  --location spaincentral
-
-# Stocker un secret
+# Stocker la connection string Cosmos DB
 az keyvault secret set \
-  --vault-name todo-kv-sdv \
+  --vault-name eu-sdv-es-vault \
   --name CosmosDbConnectionString \
   --value "<connection-string>"
 
-# Autoriser la managed identity à lire les secrets
-az keyvault set-policy \
-  --name todo-kv-sdv \
-  --object-id $principalId \
-  --secret-permissions get list
+# Récupérer le principalId de la managed identity de l'App Service
+principalId=$(az webapp identity show \
+  --name todo-api-sdv \
+  --resource-group eu-sdv-es \
+  --query principalId --output tsv)
+
+# Récupérer l'ID du Key Vault
+kvId=$(az keyvault show \
+  --name eu-sdv-es-vault \
+  --resource-group eu-sdv-es \
+  --query id --output tsv)
+
+# Assigner le rôle "Key Vault Secrets User" à la managed identity
+# (le vault utilise RBAC, pas set-policy)
+az role assignment create \
+  --assignee-object-id $principalId \
+  --assignee-principal-type ServicePrincipal \
+  --scope $kvId \
+  --role "Key Vault Secrets User"
+
+# Injecter la référence Key Vault comme variable d'env dans l'App Service
+# Azure résout la valeur au runtime — le secret n'est jamais exposé en clair
+az webapp config appsettings set \
+  --name todo-api-sdv \
+  --resource-group eu-sdv-es \
+  --settings COSMOS_CONNECTION_STRING="@Microsoft.KeyVault(SecretUri=https://eu-sdv-es-vault.vault.azure.net/secrets/CosmosDbConnectionString/)"
+
+# Vérifier les app settings
+az webapp config appsettings list \
+  --name todo-api-sdv \
+  --resource-group eu-sdv-es \
+  --output table
 ```
 
 ---
