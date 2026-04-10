@@ -64,6 +64,20 @@ Application web TODO conteneurisée, déployée sur Azure avec App Service, Cosm
 
 ---
 
+## Démarrage local
+
+Un fichier `todo-api/.env.example` est fourni. Pour démarrer en local :
+
+```bash
+cp todo-api/.env.example todo-api/.env
+# Renseigner COSMOS_CONNECTION_STRING et BLOB_CONNECTION_STRING dans todo-api/.env
+docker compose up
+```
+
+L'application sera accessible sur `http://localhost`.
+
+---
+
 ## URLs de l'application
 
 - **Frontend** : https://todo-app-sdv.azurewebsites.net
