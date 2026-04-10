@@ -6,16 +6,16 @@ Application web TODO conteneurisée, déployée sur Azure avec App Service, Cosm
 
 ## Choix technologiques
 
-| Couche | Technologie |
-|---|---|
-| Frontend | Vite + TypeScript (Vanilla) |
-| Backend | Node.js + Express 5 + TypeScript |
-| Base de données | Azure Cosmos DB |
-| Secrets | Azure Key Vault + Managed Identity |
-| Stockage objet | Azure Blob Storage |
-| Conteneurisation | Docker (multi-stage) |
-| Registre | Azure Container Registry (ACR) |
-| Hébergement | Azure App Service for Containers |
+| Couche           | Technologie                        |
+| ---------------- | ---------------------------------- |
+| Frontend         | Vite + TypeScript (Vanilla)        |
+| Backend          | Node.js + Express 5 + TypeScript   |
+| Base de données  | Azure Cosmos DB                    |
+| Secrets          | Azure Key Vault + Managed Identity |
+| Stockage objet   | Azure Blob Storage                 |
+| Conteneurisation | Docker (multi-stage)               |
+| Registre         | Azure Container Registry (ACR)     |
+| Hébergement      | Azure App Service for Containers   |
 
 ---
 
@@ -23,27 +23,27 @@ Application web TODO conteneurisée, déployée sur Azure avec App Service, Cosm
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        Azure                                 │
-│                                                              │
+│                        Azure                                │
+│                                                             │
 │   ┌──────────────┐        ┌──────────────────────────────┐  │
 │   │  App Service │        │       App Service            │  │
-│   │  todo-app-sdv│──────▶│       todo-api-sdv           │  │
+│   │  todo-app-sdv│──────▶ │      todo-api-sdv            │  │
 │   │  (nginx:80)  │  HTTPS │       (Express:3000)         │  │
 │   └──────────────┘        └──────────┬───────────────────┘  │
-│          │                           │                       │
-│          │                    ┌──────┴──────────────────┐   │
-│          │                    │   Managed Identity       │   │
-│          │                    └──────┬──────────────────┘   │
-│          │                           │                       │
-│   ┌──────┴──────┐   ┌───────────┐   │  ┌────────────────┐  │
-│   │     ACR     │   │ Cosmos DB │◀──┘  │   Key Vault    │  │
-│   │  sdvcr2     │   │           │      │   (secrets)    │  │
-│   └─────────────┘   └───────────┘      └────────────────┘  │
-│                                                              │
-│   ┌─────────────────────┐                                    │
-│   │   Blob Storage      │                                    │
-│   │   (exports JSON)    │                                    │
-│   └─────────────────────┘                                    │
+│          │                           │                      │
+│          │                    ┌──────┴─────────────────┐    │
+│          │                    │   Managed Identity     │    │
+│          │                    └─────┬──────────────────┘    │
+│          │                          │                       │
+│   ┌──────┴──────┐   ┌───────────┐   │  ┌────────────────┐   │
+│   │     ACR     │   │ Cosmos DB │◀──┘  │   Key Vault    │   │
+│   │  sdvcr2     │   │           │      │   (secrets)    │   │
+│   └─────────────┘   └───────────┘      └────────────────┘   │
+│                                                             │
+│   ┌─────────────────────┐                                   │
+│   │   Blob Storage      │                                   │
+│   │   (exports JSON)    │                                   │
+│   └─────────────────────┘                                   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -51,16 +51,16 @@ Application web TODO conteneurisée, déployée sur Azure avec App Service, Cosm
 
 ## Ressources Azure utilisées
 
-| Ressource | Nom | Rôle |
-|---|---|---|
-| Resource Group | `eu-sdv-es` | Conteneur de toutes les ressources |
-| App Service Plan | `todo-app-plan` | Plan d'hébergement (Standard S1) |
-| App Service | `todo-api-sdv` | Héberge le backend Express |
-| App Service | `todo-app-sdv` | Héberge le frontend nginx |
-| Container Registry | `sdvcr2` | Stocke les images Docker |
-| Cosmos DB | `todo-cosmos-sdv` | Persistance des tâches |
-| Key Vault | `eu-sdv-es-vault` | Stockage des secrets |
-| Storage Account | `todostrsdv` | Stockage objet (Blob) |
+| Ressource          | Nom               | Rôle                               |
+| ------------------ | ----------------- | ---------------------------------- |
+| Resource Group     | `eu-sdv-es`       | Conteneur de toutes les ressources |
+| App Service Plan   | `todo-app-plan`   | Plan d'hébergement (Standard S1)   |
+| App Service        | `todo-api-sdv`    | Héberge le backend Express         |
+| App Service        | `todo-app-sdv`    | Héberge le frontend nginx          |
+| Container Registry | `sdvcr2`          | Stocke les images Docker           |
+| Cosmos DB          | `todo-cosmos-sdv` | Persistance des tâches             |
+| Key Vault          | `eu-sdv-es-vault` | Stockage des secrets               |
+| Storage Account    | `todostrsdv`      | Stockage objet (Blob)              |
 
 ---
 
